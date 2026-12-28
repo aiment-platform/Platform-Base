@@ -8,6 +8,7 @@ import {
   hasPaidSpeakerReservation,
   listReservationsForSession,
 } from "@/app/lib/server/aimentStore";
+import { trackReservation } from "@/app/lib/server/traffic";
 import { SPEAKER_FEE_ENABLED } from "@/lib/speakerFee";
 
 export const runtime = "nodejs";
@@ -78,6 +79,7 @@ export async function POST(req: Request, ctx: RouteContext) {
 
     // 枠の残数・必要プランなどの検証は createReservation 側で行う。
     const reservation = await createReservation(actor, { sessionId, type });
+    if (type === "speaker") await trackReservation(actor.id, sessionId);
     return NextResponse.json({ reservation }, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed";

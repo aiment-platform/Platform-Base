@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import type { UserRole } from "@/app/lib/apiTypes";
 import { googleAuthUser } from "@/app/lib/server/aimentStore";
 import { withSessionCookie } from "@/app/lib/server/auth";
+import { trackSignup } from "@/app/lib/server/traffic";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -93,6 +94,8 @@ export async function GET(request: Request) {
       avatarUrl: googleUser.picture,
       role,
     });
+
+    if (isNew) await trackSignup(user.id);
 
     // 新規ユーザーはプロフィール設定画面へ。既存ユーザーはアカウントページへ。
     const redirectPath = isNew ? "/setup" : "/account";

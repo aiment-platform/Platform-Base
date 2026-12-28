@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { SignupInput } from "@/app/lib/apiTypes";
 import { signupUser } from "@/app/lib/server/aimentStore";
 import { withSessionCookie } from "@/app/lib/server/auth";
+import { trackSignup } from "@/app/lib/server/traffic";
 import { recordConsent, recordMonitoringEvent } from "@/app/lib/server/opsStore";
 
 export const runtime = "nodejs";
@@ -19,6 +20,7 @@ export async function POST(request: Request) {
         privacyAcceptedAt: user.privacyAcceptedAt,
       });
     }
+    await trackSignup(user.id);
     const response = NextResponse.json({ user, isAuthenticated: true }, { status: 201 });
     return await withSessionCookie(response, user.id);
   } catch (error) {

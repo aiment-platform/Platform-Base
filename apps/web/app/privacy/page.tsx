@@ -22,6 +22,12 @@ export default function PrivacyPage() {
               "We collect account information, access logs, and stream-related metadata to provide the service and keep it safe. This information is used for authentication, operations improvement, abuse prevention, and legal compliance. Except where permitted by law, we do not use it for other purposes without your consent.",
             )}
           </p>
+          <p className="mt-4 text-sm leading-7 text-[var(--brand-text-muted)]">
+            {tx(
+              "また、どの案内からお越しいただいたかを知るため、Cookieに訪問者の番号とリンクの目印を最長90日間保存し、登録・予約・参加の記録と結びつけて集計します。この記録を広告会社などの外部に提供することはありません。",
+              "To learn which of our links brought you here, we store a visitor number and the link’s label in cookies for up to 90 days, and link them to sign-up, reservation and participation records. We do not share these records with advertisers or other outside companies.",
+            )}
+          </p>
           <div className="mt-4">
             <Link href="/auth/signup" className="inline-flex min-h-10 items-center text-sm font-semibold text-[var(--brand-primary-ink)] underline-offset-2 hover:underline">
               {tx("サインアップに戻る", "Back to Sign Up")}

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { CreateReservationInput } from "@/app/lib/apiTypes";
 import { createReservation, listReservationsForSession, listReservationsForUser } from "@/app/lib/server/aimentStore";
 import { requireSessionUser } from "@/app/lib/server/auth";
+import { trackReservation } from "@/app/lib/server/traffic";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -35,6 +36,7 @@ export async function POST(request: Request) {
     const actor = await requireSessionUser();
     const body = (await request.json()) as CreateReservationInput;
     const reservation = await createReservation(actor, body);
+    if (reservation.type === "speaker") await trackReservation(actor.id, reservation.sessionId);
     return NextResponse.json({ reservation }, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed to create reservation";
