@@ -29,7 +29,9 @@ import { AJL_LEVELS } from "../lib/ajl";
 import { LevelHelpButton, LevelHelpPanel } from "../components/landing/LevelHelp";
 import { SessionVideo } from "../components/landing/SessionVideo";
 import { SceneFind, SceneLearnerHero, SceneListener, SceneReserve, SceneSpeaker, SceneTalk, SceneWhatIs } from "./LearnerScenes";
-import { SPEAKER_FEE_ENABLED } from "@/lib/speakerFee";
+import { LpLangSwitch } from "./LpLangSwitch";
+import { SyncLpLocale } from "./SyncLpLocale";
+import { FIRST_FREE_NOTE, SPEAKER_FEE_ENABLED } from "@/lib/speakerFee";
 
 /**
  * 日本語学習者向けのランディングページ。
@@ -47,10 +49,18 @@ export const metadata: Metadata = {
   title: "aiment — Talk with Japanese VTubers, live",
   description:
     "aiment is where Japanese learners talk with Japanese VTubers live, through games and casual conversation. Pick a session by level, reserve a learner slot, and say hello.",
+  alternates: { canonical: "/lp", languages: { en: "/lp", "zh-TW": "/lp/tw" } },
   openGraph: {
     title: "aiment — Talk with Japanese VTubers, live",
     description:
       "Talk with Japanese VTubers live, through games and casual conversation. Pick a session by level, reserve a learner slot, and say hello.",
+  },
+  // 書かないとサイト共通の日本語の説明が X のカードに出る
+  twitter: {
+    card: "summary",
+    title: "aiment — Talk with Japanese VTubers, live",
+    description:
+      "Talk with Japanese VTubers live, through games and casual conversation. Small groups of about 5 learners.",
   },
 };
 
@@ -105,7 +115,7 @@ const STEPS = [
           "within 24 hours before the stream.",
           "If you have a participation ticket, you can use it instead.",
         ]
-      : ["Participation is currently free.", "Just reserve a slot and join the stream."],
+      : [FIRST_FREE_NOTE.en, "Just reserve a slot and join the stream."],
     Scene: SceneReserve,
   },
   {
@@ -159,7 +169,7 @@ const FAQ = [
     q: "Is it free?",
     a: SPEAKER_FEE_ENABLED
       ? "Reserving a learner slot is free. A participation fee is paid within 24 hours before the stream. If you have a participation ticket, you can use it instead of paying."
-      : "Yes — participation is currently free. Just reserve a learner slot and join the stream.",
+      : `${FIRST_FREE_NOTE.en} Just reserve a learner slot and join the stream.`,
   },
   {
     q: "What happens in a session?",
@@ -188,7 +198,7 @@ function HeroCtas({ className = "" }: { className?: string }) {
       <p className="mt-1 text-center text-[14px] font-bold leading-[1.9] text-white/90">
         Learners join by voice — camera off, mic on.
         <br />
-        Reserving a learner slot is free.
+        {SPEAKER_FEE_ENABLED ? "Reserving a learner slot is free." : FIRST_FREE_NOTE.en}
       </p>
     </div>
   );
@@ -197,6 +207,7 @@ function HeroCtas({ className = "" }: { className?: string }) {
 export default function LandingPage() {
   return (
     <main className="landing-page lp-page min-h-screen bg-[var(--bg)] text-[var(--brand-text)]">
+      <SyncLpLocale locale="en" />
       {/* ================= Hero ================= */}
       <section className="bg-[var(--brand-primary)] pb-[clamp(56px,7vw,96px)] text-white [--brand-logo-filter:brightness(0)_invert(1)]">
         {/* ヘッダー行は本文の幅（max-w）に入れず、画面の左右端に沿わせる */}
@@ -204,9 +215,12 @@ export default function LandingPage() {
           <Link href="/" className="inline-flex items-center" aria-label="aiment home">
             <Image src="/logo/aiment_logotype.svg" alt="aiment" width={600} height={200} priority className="h-9 w-auto" />
           </Link>
-          <Link href="/for-vtubers" className="text-[13px] font-bold text-white/85 underline-offset-4 hover:underline">
-            For VTubers
-          </Link>
+          <nav className="flex items-center gap-5 text-[13px] font-bold text-white/85">
+          <LpLangSwitch current="en" />
+            <Link href="/for-vtubers" className="hidden underline-offset-4 hover:underline sm:inline">
+              For VTubers
+            </Link>
+          </nav>
         </div>
         <div className="mx-auto w-full max-w-[1180px] px-6 lg:px-10">
           <div className="mt-[clamp(40px,6vw,88px)] grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)]">
