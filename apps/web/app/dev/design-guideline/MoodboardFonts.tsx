@@ -11,7 +11,8 @@
  * 英語の書体は日本語の文字を持たないので、ひらがな・漢字だけが自動で日本語の書体に回る。
  * たとえると、英語担当と日本語担当の2人で1つの文を書き分けている状態。
  */
-import { Baloo_2, DynaPuff, Fredoka, Hachi_Maru_Pop, Mochiy_Pop_One, Nunito, Quicksand, RocknRoll_One, Zen_Maru_Gothic } from "next/font/google";
+import { Hachi_Maru_Pop, Mochiy_Pop_One, RocknRoll_One, Zen_Maru_Gothic } from "next/font/google";
+import localFont from "next/font/local";
 import { ArrowsPointingOutIcon, CheckIcon } from "@heroicons/react/20/solid";
 import { useCallback, useState, type CSSProperties } from "react";
 import { useI18n } from "../../lib/i18n";
@@ -21,11 +22,13 @@ import { DELA, FullscreenPreview, ScaledFrame, rounded } from "./moodboardKit";
 // next/font の設定は、その場に直接書いた値しか受け付けない（変数や ... で渡すとビルドエラー）。
 // 英語の書体は「足りない字を Arial で代わりに出す」仕組み（adjustFontFallback）を切る。
 // 切らないと、日本語の約物（・「」など）まで Arial で出てしまう
-const nunito = Nunito({ weight: ["700", "800", "900"], subsets: ["latin"], display: "swap", preload: false, adjustFontFallback: false });
-const fredoka = Fredoka({ weight: ["500", "600", "700"], subsets: ["latin"], display: "swap", preload: false, adjustFontFallback: false });
-const baloo = Baloo_2({ weight: ["600", "700", "800"], subsets: ["latin"], display: "swap", preload: false, adjustFontFallback: false });
-const quicksand = Quicksand({ weight: ["600", "700"], subsets: ["latin"], display: "swap", preload: false, adjustFontFallback: false });
-const dynapuff = DynaPuff({ weight: ["500", "700"], subsets: ["latin"], display: "swap", preload: false, adjustFontFallback: false });
+// ファイルは Google Fonts の latin・可変ウェイト版をそのまま保存したもの。next/font/google で読むと、
+// Google がときどき「&」入りの URL を返し、Turbopack が読めずに本番のビルドが止まる（layout.tsx の Nunito と同じ）
+const nunito = localFont({ src: "../../fonts/nunito-latin-variable.woff2", weight: "200 1000", display: "swap", preload: false, adjustFontFallback: false });
+const fredoka = localFont({ src: "./fonts/fredoka-latin-variable.woff2", weight: "300 700", display: "swap", preload: false, adjustFontFallback: false });
+const baloo = localFont({ src: "./fonts/baloo-2-latin-variable.woff2", weight: "400 800", display: "swap", preload: false, adjustFontFallback: false });
+const quicksand = localFont({ src: "./fonts/quicksand-latin-variable.woff2", weight: "300 700", display: "swap", preload: false, adjustFontFallback: false });
+const dynapuff = localFont({ src: "./fonts/dynapuff-latin-variable.woff2", weight: "400 700", display: "swap", preload: false, adjustFontFallback: false });
 
 const zenMaru = Zen_Maru_Gothic({ weight: ["500", "700", "900"], subsets: ["latin"], display: "swap", preload: false });
 const mochiy = Mochiy_Pop_One({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
