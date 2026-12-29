@@ -15,7 +15,7 @@ import { useUserSession } from "../../lib/userSession";
 import { useRouteTransition } from "../../components/ui/RouteTransition";
 import { TopNav } from "../../components/home/TopNav";
 import { JoinHero, getStartState } from "./JoinHero";
-import { SPEAKER_FEE_ENABLED } from "@/lib/speakerFee";
+import { FIRST_FREE_NOTE, SPEAKER_FEE_ENABLED } from "@/lib/speakerFee";
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
 
@@ -612,7 +612,7 @@ export function JoinPageClient() {
                 <p className="mt-2 rounded-lg bg-[var(--brand-surface)] px-3 py-2 text-xs text-[var(--brand-text-muted)]">
                   {SPEAKER_FEE_ENABLED
                     ? tx("予約は無料です。配信24時間前になったら参加費の支払いが必要です。", "Reservation is free. Payment is required within 24h of the stream.", { tw: "預約免費。直播前 24 小時起需要支付參加費。", ko: "예약은 무료예요. 방송 24시간 전부터 참가비 결제가 필요해요." })
-                    : tx("参加費は現在無料です。予約するだけで参加できます。", "Participation is currently free. Just reserve a slot to join.", { tw: "目前參加免費，只要預約就能參加。", ko: "현재 참가비는 무료예요. 예약만 하면 참여할 수 있어요." })}
+                    : tx(FIRST_FREE_NOTE.jp, FIRST_FREE_NOTE.en, FIRST_FREE_NOTE)}
                 </p>
               </div>
               {paymentError && <p className="text-xs text-[var(--brand-accent-ink)]">{paymentError}</p>}

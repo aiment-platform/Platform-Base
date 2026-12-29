@@ -7,7 +7,7 @@ import { useParams, useRouter } from "next/navigation";
 import { loadStripe } from "@stripe/stripe-js";
 import { Elements, PaymentElement, useStripe, useElements } from "@stripe/react-stripe-js";
 import { getStreamSession } from "../../../lib/streamSessions";
-import { SPEAKER_FEE_ENABLED } from "@/lib/speakerFee";
+import { FIRST_FREE_NOTE, SPEAKER_FEE_ENABLED } from "@/lib/speakerFee";
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
 
@@ -291,7 +291,7 @@ export default function SpeakerCheckoutPage() {
           <p className="mb-6 text-sm text-[var(--brand-text-muted)]">
             {SPEAKER_FEE_ENABLED
               ? "このスピーカー枠の支払いはすでに完了しています。"
-              : "参加費は現在無料です。配信が始まったら入室できます。"}
+              : `配信が始まったら入室できます。${FIRST_FREE_NOTE.jp}`}
           </p>
           <button onClick={backToJoin} className="ui-btn ui-btn-md ui-btn-primary w-full">
             入室準備へ戻る

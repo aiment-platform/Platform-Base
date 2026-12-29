@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { M_PLUS_Rounded_1c, Noto_Sans_KR, Noto_Sans_TC } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
+import { TrackVisit } from "./components/TrackVisit";
 import { RouteTransitionProvider } from "./components/ui/RouteTransition";
 import { I18nProvider } from "./lib/i18n";
 import { UserSessionProvider } from "./lib/userSession";
@@ -42,7 +43,7 @@ const sansKr = Noto_Sans_KR({
 
 const SITE_URL = "https://aiment.jp";
 const DEFAULT_DESCRIPTION =
-  "VTuberとリスナーが一対一でつながれるライブ配信プラットフォーム。好きなVTuberと話せる、新しいファン体験。";
+  "日本のVTuberと、ゲームをしながら日本語で話せる少人数のオンラインサービス。";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -87,6 +88,7 @@ export default function RootLayout({
       className={`${roundedJp.variable} ${roundedLatin.variable} ${sansTc.variable} ${sansKr.variable}`}
     >
       <body className="antialiased">
+        <TrackVisit />
         <UserSessionProvider>
           <I18nProvider>
             <RouteTransitionProvider>{children}</RouteTransitionProvider>

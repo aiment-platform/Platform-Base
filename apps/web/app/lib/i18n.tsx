@@ -10,7 +10,8 @@
  * 選んだ言語はこのブラウザに保存する。保存がない最初の訪問では、ブラウザの言語が
  * 繁体字・韓国語のときだけそれを選ぶ（ほかは今までどおり英語）。
  */
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { LOCALE_COOKIE } from "@/lib/lpLocale";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 export const LOCALES = [
   { id: "jp", label: "日本語", htmlLang: "ja", intl: "ja-JP" },
@@ -29,6 +30,8 @@ export type Translate = (jp: string, en: string, more?: TxMore) => string;
 type I18nContextValue = {
   locale: Locale;
   setLocale: (next: Locale) => void;
+  /** まだ言語を選んだことがない人にだけ、この言語を選ぶ（言語ごとの LP から使う） */
+  preferLocale: (next: Locale) => void;
   tx: Translate;
   /** Intl.DateTimeFormat などに渡す言語（"ja-JP" など） */
   intlLocale: string;
@@ -44,6 +47,11 @@ function localeInfo(locale: Locale) {
 
 function isLocale(value: string | null): value is Locale {
   return LOCALES.some((entry) => entry.id === value);
+}
+
+/** 選んだ言語をサーバーにも伝える（/lp の言語を proxy.ts が決めるときに使う） */
+function writeLocaleCookie(locale: Locale) {
+  document.cookie = `${LOCALE_COOKIE}=${locale}; Path=/; Max-Age=31536000; SameSite=Lax`;
 }
 
 /** ブラウザの言語から、新しく足した言語（繁体字・韓国語）だけを拾う */
@@ -63,6 +71,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const saved = window.localStorage.getItem(STORAGE_KEY);
     const initial = isLocale(saved) ? saved : detectFromBrowser();
+    if (isLocale(saved)) writeLocaleCookie(saved);
     if (initial) {
       const timer = window.setTimeout(() => {
         setLocaleState(initial);
@@ -75,16 +84,26 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.lang = localeInfo(locale).htmlLang;
   }, [locale]);
 
-  const setLocale = (next: Locale) => {
+  const setLocale = useCallback((next: Locale) => {
     setLocaleState(next);
     window.localStorage.setItem(STORAGE_KEY, next);
+    writeLocaleCookie(next);
     document.documentElement.lang = localeInfo(next).htmlLang;
-  };
+  }, []);
+
+  // 子の effect は上の読み込みより先に動くので、保存だけしておけば初回表示でもそのまま拾われる
+  const preferLocale = useCallback((next: Locale) => {
+    if (isLocale(window.localStorage.getItem(STORAGE_KEY))) return;
+    window.localStorage.setItem(STORAGE_KEY, next);
+    writeLocaleCookie(next);
+    setLocaleState(next);
+  }, []);
 
   const value = useMemo<I18nContextValue>(
     () => ({
       locale,
       setLocale,
+      preferLocale,
       tx: (jp, en, more) => {
         if (locale === "jp") return jp;
         if (locale === "en") return en;
@@ -92,7 +111,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
       },
       intlLocale: localeInfo(locale).intl,
     }),
-    [locale],
+    [locale, setLocale, preferLocale],
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

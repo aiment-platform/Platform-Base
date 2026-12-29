@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ClipboardDocumentListIcon, FilmIcon, GiftIcon, SignalIcon, VideoCameraIcon } from "@heroicons/react/24/outline";
+import { ClipboardDocumentListIcon, FilmIcon, GiftIcon, MegaphoneIcon, SignalIcon, VideoCameraIcon } from "@heroicons/react/24/outline";
 
 const CARDS = [
   {
@@ -19,6 +19,12 @@ const CARDS = [
     icon: ClipboardDocumentListIcon,
     title: "予約者一覧",
     desc: "セッションIDで予約者を検索。スピーカー・リスナー・キャンセル済みを確認できます。",
+  },
+  {
+    href: "/admin/sources",
+    icon: MegaphoneIcon,
+    title: "集客経路",
+    desc: "どの宣伝リンクから何人が来て、登録・予約・参加したかを確認。印つきリンクもここで作れます。",
   },
   {
     href: "/admin/supporter-lottery",

@@ -7,6 +7,7 @@ import {
   hasActiveSpeakerReservation,
   isUserAdmin,
 } from "@/app/lib/server/aimentStore";
+import { trackJoin } from "@/app/lib/server/traffic";
 import { canAccessPlan, getEffectivePlanForUser } from "@/app/lib/server/billingStore";
 
 export const runtime = "nodejs";
@@ -99,6 +100,8 @@ export async function POST(request: Request) {
         : role === "speaker"
           ? await createSpeakerToken(params)
           : await createListenerToken(params);
+
+    if (role === "speaker" && !isAdmin) await trackJoin(userId, sessionId);
 
     return NextResponse.json({ token, livekitUrl, roomName });
   } catch (error) {

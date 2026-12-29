@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { LOCALE_COOKIE, parseLpLang, resolveLpLocale } from "./lib/lpLocale";
 import { getRuntimeConfig, isAllowedOrigin } from "./lib/runtimeConfig";
 import { verifySessionToken } from "./lib/sessionToken";
 
@@ -64,8 +65,31 @@ function checkRateLimit(request: NextRequest, config: ReturnType<typeof getRunti
   return { allowed: true, remaining: Math.max(0, max - existing.count), resetAt: existing.resetAt };
 }
 
+/** /lp の URL はそのままで、見る人の言語に合う LP を出す */
+function serveLandingPage(request: NextRequest) {
+  const lang = request.nextUrl.searchParams.get("lang");
+  const locale = resolveLpLocale({
+    lang,
+    cookie: request.cookies.get(LOCALE_COOKIE)?.value,
+    acceptLanguage: request.headers.get("accept-language"),
+  });
+
+  let response = NextResponse.next();
+  if (locale === "tw") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/lp/tw";
+    response = NextResponse.rewrite(url);
+  }
+  if (parseLpLang(lang)) {
+    response.cookies.set(LOCALE_COOKIE, locale, { path: "/", maxAge: 31_536_000, sameSite: "lax" });
+  }
+  return response;
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  if (pathname === "/lp") return serveLandingPage(request);
 
   // Admin route protection — UX-layer redirect only.
   // Handler and DAL each independently verify admin identity — see CVE-2025-29927.
@@ -119,5 +143,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/api/:path*"],
+  matcher: ["/lp", "/admin/:path*", "/api/:path*"],
 };
